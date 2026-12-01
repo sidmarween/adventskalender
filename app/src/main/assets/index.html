@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unser Adventskalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhlich, kindlich, liebevoll – ein Familienkalender
+   IDEA: das gezeichnete Holz-Adventsbrett aus der Vorlage, mit echten Türchen
+   PICTURE: Brett mit 24 Holztüren, Chihuahuas dahinter, Zaun und Schnee
+   COLOUR and TYPE: Himmelblau, Holzbraun, Wiesengrün, Rot; Lilita One mit dunkler Kontur
+   LAYOUT: Titel oben, Brett mittig, Zaun unten, Fenster mit Foto beim Öffnen */
+:root{--sky:#62c9f3;--sky2:#9fe0fa;--wood:#c48a52;--wood2:#a8692f;--dark:#2a1a10;--red:#e8352b;--grass:#7dd34a;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(var(--sky) 0,var(--sky2) 60%,#d8f3ff 100%);color:var(--dark);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.wrap{max-width:620px;margin:0 auto;padding:16px 12px 0;position:relative}
+.cloud{position:absolute;background:#fff;border:3px solid var(--dark);border-radius:60px;height:34px}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border:3px solid var(--dark);border-bottom:0;border-radius:50% 50% 0 0}
+.cloud::before{width:38px;height:30px;left:12px;top:-20px}.cloud::after{width:28px;height:22px;left:44px;top:-14px}
+.c1{width:88px;left:6px;top:34px}.c2{width:88px;right:6px;top:40px}
+h1{font:400 clamp(34px,10vw,58px)/1 "Lilita One",sans-serif;color:var(--red);text-align:center;margin:8px 0 6px;-webkit-text-stroke:6px var(--dark);paint-order:stroke fill;letter-spacing:.5px;text-wrap:balance;position:relative;z-index:2}
+.sub{text-align:center;font-weight:800;color:#0d3a52;margin:0 0 14px;position:relative;z-index:2}
+.board{position:relative;z-index:2;background:repeating-linear-gradient(0deg,var(--wood) 0 46px,#b97d46 46px 48px);border:4px solid var(--dark);border-radius:16px;padding:10px 8px 12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.tile{appearance:none;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;display:block;text-align:center;border-radius:8px}
+.tile:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.num{display:block;font:400 clamp(17px,5vw,28px)/1.25 "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:4px var(--dark);paint-order:stroke fill;background:#d9a26b;border:3px solid var(--dark);border-bottom:0;border-radius:6px 6px 0 0}
+.win{position:relative;display:block;aspect-ratio:1;border:3px solid var(--dark);background:#5a3418;perspective:500px;overflow:visible}
+.win img{width:100%;height:100%;object-fit:cover;display:block}
+.door{position:absolute;inset:-1px;transform-origin:left center;transition:transform .8s cubic-bezier(.3,.7,.3,1),opacity .3s .6s;background:repeating-linear-gradient(90deg,#b3733a 0 9px,#a4642c 9px 11px,#bb7c42 11px 19px);border:2px solid var(--dark);border-radius:2px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.12)}
+.door::after{content:"";position:absolute;right:12%;top:50%;width:18%;aspect-ratio:1;border-radius:50%;background:#f3c64a;border:2px solid var(--dark);transform:translateY(-50%)}
+.door::before{content:"";position:absolute;inset:14% 18%;border:2px solid rgba(42,26,16,.45);border-radius:3px}
+.tile.open .door{transform:rotateY(-108deg);opacity:0}
+.tile.locked .door{filter:saturate(.75)}
+.tile.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px) rotate(-2deg)}75%{transform:translateX(4px) rotate(2deg)}}
+.ground{position:relative;z-index:1;margin-top:-30px;height:140px;background:linear-gradient(#8fe055,var(--grass));border-top:4px solid var(--dark);border-radius:50% 50% 0 0/40px 40px 0 0}
+.fence{position:absolute;left:0;right:0;top:42px;height:78px;background:linear-gradient(transparent 30px,#fff 30px 42px,transparent 42px 56px,#fff 56px 66px,transparent 66px),repeating-linear-gradient(90deg,transparent 0 6px,#fff 6px 34px,transparent 34px 40px);-webkit-mask:none}
+.fence::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--dark) 5px 7px,transparent 7px 33px,var(--dark) 33px 35px,transparent 35px 40px);opacity:.7}
+.fence::after{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:repeating-linear-gradient(90deg,transparent 0 6px,#fff 6px 34px,transparent 34px 40px);border-radius:8px}
+.snowbank{position:absolute;left:0;right:0;bottom:0;height:26px;background:#fff;border-top:3px solid #cfe9f5;border-radius:60% 40% 0 0/14px 14px 0 0}
+.bar{position:relative;z-index:6;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px 12px 24px;background:#fff}
+.btn{appearance:none;font:800 15px Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:3px solid var(--dark);background:#fff;color:var(--dark);cursor:pointer}
+.btn.red{background:var(--red);color:#fff}
+.btn:focus-visible{outline:3px solid #1a7fd1;outline-offset:2px}
+.hint{text-align:center;font-size:13px;color:#4b5b64;margin:0;padding:0 12px 18px;background:#fff;position:relative;z-index:6}
+.modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:14px;background:rgba(10,30,45,.55)}
+.modal.show{display:grid}
+.card{width:min(520px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#fffdf7;border:4px solid var(--dark);border-radius:20px;box-shadow:0 10px 0 rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.photo{background:#1d1d1d;border-bottom:4px solid var(--dark);border-radius:16px 16px 0 0;overflow:hidden}
+.photo img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.body{padding:16px 18px 18px}
+.day{font:400 22px/1.1 "Lilita One",sans-serif;color:var(--red);margin:0 0 4px}
+.card h2{font:800 20px/1.25 Nunito,sans-serif;margin:0 0 6px}
+.card p{margin:0 0 12px}
+.tune{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e9f7ff;border:2px solid #9ccde6;border-radius:12px;padding:8px 10px;margin-bottom:14px;font-weight:800}
+.tune span{flex:1 1 160px}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:11;background:var(--dark);color:#fff;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.door{transition:opacity .2s}.card{animation:none}.tile.shake{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="cloud c1"></div><div class="cloud c2"></div>
+  <h1>Advents&shy;kalender</h1>
+  <p class="sub">Jeden Tag ein Türchen – mit Foto, Fun Fact und Melodie</p>
+  <div class="board" id="board"></div>
+</div>
+<div class="ground"><div class="fence"></div><div class="snowbank"></div></div>
+<div class="bar">
+  <button class="btn" id="sound" aria-pressed="true">Ton: an</button>
+  <button class="btn" id="preview">Vorschau: alle freischalten</button>
+  <button class="btn" id="reset">Türchen wieder schließen</button>
+</div>
+<p class="hint">Türchen lassen sich ab ihrem Tag im Dezember öffnen. © marween</p>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <div class="photo"><img id="mImg" alt=""></div>
+    <div class="body">
+      <p class="day" id="mDay"></p>
+      <h2 id="mTitle"></h2>
+      <p id="mText"></p>
+      <div class="tune"><span id="mTune"></span><button class="btn" id="replay">Nochmal spielen</button></div>
+      <div class="row"><button class="btn red" id="close">Schließen</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const PH=[9,6,1,3,16,13,2,12,4,5,7,15,11,19,10,17,20,8,18,23,21,22,24,14];
+const F=[
+["Der erste gedruckte Adventskalender","Der Münchner Verleger Gerhard Lang brachte Anfang des 20. Jahrhunderts einen der ersten gedruckten Adventskalender heraus – damals noch zum Ausschneiden und Aufkleben. Die Idee soll von seiner Mutter stammen: Sie nähte ihm als Kind 24 kleine Plätzchen auf einen Karton, eines für jeden Tag."],
+["Der Adventskranz war ein Wagenrad","1839 hängte der Hamburger Theologe Johann Hinrich Wichern in seinem Kinderheim „Rauhes Haus“ ein Wagenrad mit Kerzen auf: kleine rote für die Werktage, große weiße für die Sonntage. So konnten die Kinder die Tage bis Weihnachten zählen. Daraus wurde später der Kranz mit vier Kerzen."],
+["Der Tannenbaum in der Stube","Eine Straßburger Chronik von 1605 beschreibt Tannenbäume, die in den Stuben aufgestellt und mit Papierrosen, Äpfeln, Oblaten und Zuckerwerk geschmückt wurden. Kerzen kamen erst später dazu."],
+["Barbarazweige","Am 4. Dezember, dem Tag der heiligen Barbara, schneidet man nach altem Brauch Kirsch- oder Forsythienzweige und stellt sie ins Wasser. Blühen sie an Weihnachten, sollen sie Glück für das neue Jahr bringen."],
+["Der Weihnachtsfrieden von 1914","An Weihnachten 1914, mitten im Ersten Weltkrieg, ruhten an Teilen der Westfront die Waffen. Deutsche und britische Soldaten sangen gemeinsam Lieder, tauschten kleine Geschenke und sollen im Niemandsland sogar Fußball gespielt haben."],
+["Wer war der Nikolaus?","Der Nikolaus geht auf Nikolaus von Myra zurück, einen Bischof aus dem 4. Jahrhundert in der heutigen Türkei. Der Legende nach warf er heimlich Gold in das Haus einer armen Familie – daher kommen die Geschenke in Stiefeln und Strümpfen."],
+["Christbaumkugeln aus Thüringen","Die gläserne Christbaumkugel stammt aus Lauscha in Thüringen. Um 1847 bliesen die Glasbläser dort bunte Kugeln als Ersatz für Äpfel und Nüsse, die sich viele Familien nicht leisten konnten."],
+["Die erste Lichterkette","1882 schmückte Edward H. Johnson, ein Geschäftspartner von Thomas Edison, in New York einen Baum mit 80 kleinen elektrischen Glühbirnen in Rot, Weiß und Blau. Bis Lichterketten in normale Wohnzimmer kamen, dauerte es aber noch Jahrzehnte."],
+["Die erste Weihnachtskarte","Die erste gedruckte Weihnachtskarte ließ der Engländer Henry Cole 1843 herstellen – er hatte schlicht keine Zeit, allen Bekannten persönlich zu schreiben. Gezeichnet hat sie der Maler John Callcott Horsley."],
+["Warum der 25. Dezember?","Der 25. Dezember wird für das Jahr 336 in Rom zum ersten Mal als Fest der Geburt Christi erwähnt. Das genaue Geburtsdatum Jesu nennt die Bibel nicht."],
+["Coca-Cola hat ihn nicht erfunden","Der rot gekleidete Weihnachtsmann ist älter als die Werbung: Der Zeichner Thomas Nast prägte sein Bild schon ab den 1860er-Jahren. Die Coca-Cola-Anzeigen von Haddon Sundblom ab 1931 machten ihn aber weltberühmt."],
+["Lebkuchen aus Nürnberg","Lebkuchen wurden schon im Mittelalter in Klöstern gebacken. In Nürnberg sind Lebküchner bereits 1395 erwähnt – die Stadt lag an wichtigen Handelswegen für Gewürze wie Zimt, Nelken und Pfeffer."],
+["Das Luciafest","In Schweden feiert man am 13. Dezember das Luciafest mit Lichterkronen und weißen Gewändern. Nach dem alten julianischen Kalender fiel die längste Nacht des Jahres ungefähr auf diesen Tag."],
+["Der älteste Weihnachtsmarkt","Der Dresdner Striezelmarkt fand 1434 zum ersten Mal statt und zählt zu den ältesten Weihnachtsmärkten Deutschlands. Sein Name kommt vom „Strietzel“, einem alten Wort für den Stollen."],
+["Stollen ohne Butter","Stollen wird 1329 in Naumburg erstmals erwähnt – damals als karges Fastengebäck ohne Butter. Erst 1491 erlaubte ein päpstlicher Brief, der sogenannte Butterbrief, Butter in der Fastenzeit."],
+["Das erste Lied im Weltall","Am 16. Dezember 1965 erklang „Jingle Bells“ als erstes Lied im Weltall. Die Astronauten von Gemini 6 meldeten scherzhaft ein Objekt mit Fahrer im roten Anzug und spielten dann auf einer mitgeschmuggelten Mundharmonika und kleinen Glöckchen."],
+["Als Weihnachten verboten war","In England ließ das puritanische Parlament Weihnachten 1647 verbieten – das Fest galt als zu ausschweifend. In der Kolonie um Boston stand auf das Feiern von 1659 bis 1681 sogar eine Geldstrafe."],
+["Rudolph war Werbung","Rudolph, das Rentier mit der roten Nase, erfand Robert L. May 1939 für ein Werbeheft der Kaufhauskette Montgomery Ward. Das berühmte Lied dazu kam erst zehn Jahre später."],
+["Die erste Krippe","1223 stellte Franz von Assisi im italienischen Greccio die Geburt Jesu mit echtem Ochsen und Esel nach. Das gilt als Ursprung der Weihnachtskrippe."],
+["Luther und das Christkind","Das Christkind als Gabenbringer geht auf die Reformation zurück: Martin Luther wollte die Heiligenverehrung zurückdrängen und stellte statt des Nikolaus den „Heiligen Christ“ in den Mittelpunkt. So wanderte die Bescherung vom 6. Dezember an Weihnachten."],
+["Ein Bild, das England veränderte","1848 druckte die Illustrated London News ein Bild von Queen Victoria und ihrem deutschen Ehemann Prinz Albert mit den Kindern am geschmückten Weihnachtsbaum. Danach wollte bald halb England einen Tannenbaum."],
+["O Tannenbaum war kein Weihnachtslied","Den bekannten Text von „O Tannenbaum“ schrieb der Leipziger Lehrer Ernst Anschütz 1824. Die Melodie ist ein altes Volkslied – und eine frühere Fassung war ein trauriges Liebeslied, ganz ohne Weihnachten."],
+["Woher das Wort kommt","Das Wort „Weihnachten“ taucht um 1170 erstmals auf, in einem Gedicht als „ze den wîhen nahten“ – „in den geweihten Nächten“."],
+["Stille Nacht","„Stille Nacht“ erklang zum ersten Mal am 24. Dezember 1818 in Oberndorf bei Salzburg. Joseph Mohr schrieb den Text, Franz Xaver Gruber die Melodie, begleitet wurde es auf der Gitarre. Heute wird es in Hunderten Sprachen gesungen. Frohe Weihnachten!"]];
+const M=[
+["We Wish You a Merry Christmas",.34,"G3 1,C4 1,C4 .5,D4 .5,C4 .5,B3 .5,A3 1,A3 1,A3 1,D4 1,D4 .5,E4 .5,D4 .5,C4 .5,B3 1,G3 1,G3 1,E4 1,E4 .5,F4 .5,E4 .5,D4 .5,C4 1,A3 1,G3 .5,G3 .5,A3 1,D4 1,B3 1,C4 2"],
+["Deck the Halls",.32,"G4 1.5,F4 .5,E4 1,D4 1,C4 1,D4 1,E4 1,C4 1,D4 .5,E4 .5,F4 .5,D4 .5,E4 1.5,D4 .5,C4 1,B3 1,C4 2"],
+["Morgen kommt der Weihnachtsmann",.34,"C4 1,C4 1,G4 1,G4 1,A4 1,A4 1,G4 2,F4 1,F4 1,E4 1,E4 1,D4 1,D4 1,C4 2"],
+["Good King Wenceslas",.34,"C4 1,C4 1,C4 1,D4 1,C4 1,C4 1,G3 2,A3 1,G3 1,A3 1,B3 1,C4 2,C4 2"],
+["Carol of the Bells",.3,"A#4 1,A4 .5,A#4 .5,G4 1,A#4 1,A4 .5,A#4 .5,G4 1,A#4 1,A4 .5,A#4 .5,G4 1,A#4 1,A4 .5,A#4 .5,G4 1,D5 1,C5 .5,D5 .5,A#4 1,D5 1,C5 .5,D5 .5,A#4 2"],
+["Tochter Zion (Händel)",.34,"E4 1.5,D4 .5,E4 1,F4 1,G4 2,G4 2,F4 1.5,E4 .5,F4 1,G4 1,E4 3"],
+["Ding Dong Merrily on High",.32,"G4 1,G4 1,A4 .5,G4 .5,F4 .5,E4 .5,D4 2,D4 1,E4 1,G4 1,G4 1,F#4 1,G4 2"],
+["Westminster-Glockenschlag",.5,"E4 1,C4 1,D4 1,G3 2,G3 1,D4 1,E4 1,C4 2"],
+["The First Noel",.36,"E4 .5,D4 .5,C4 1.5,D4 .5,E4 .5,F4 .5,G4 2,A4 .5,B4 .5,C5 1,B4 1,A4 1,G4 2"],
+["Engel auf den Feldern singen",.32,"E4 1,E4 1,E4 1,G4 1,G4 1.5,F4 .5,E4 2,E4 1,D4 1,E4 1,G4 1,E4 1.5,D4 .5,C4 2"],
+["Greensleeves",.3,"A3 1,C4 2,D4 1,E4 1.5,F4 .5,E4 1,D4 2,B3 1,G3 1.5,A3 .5,B3 1,C4 2,A3 1,A3 1.5,G#3 .5,A3 1,B3 2,G#3 1,E3 2"],
+["Menuett in G (Petzold)",.3,"D5 1,G4 .5,A4 .5,B4 .5,C5 .5,D5 1,G4 1,G4 1,E5 1,C5 .5,D5 .5,E5 .5,F#5 .5,G5 1,G4 1,G4 1"],
+["Für Elise (Beethoven)",.3,"E5 .5,D#5 .5,E5 .5,D#5 .5,E5 .5,B4 .5,D5 .5,C5 .5,A4 1.5,C4 .5,E4 .5,A4 .5,B4 1.5,E4 .5,G#4 .5,B4 .5,C5 1.5"],
+["God Rest Ye Merry Gentlemen",.3,"A3 1,A3 1,E4 1,E4 1,D4 1,C4 1,B3 1,A3 1,G3 1,A3 1,B3 1,C4 1,D4 1,E4 3"],
+["Away in a Manger",.38,"G3 1,C4 1,C4 1,D4 .5,E4 .5,C4 1,C4 1,E4 .5,F4 .5,G4 1,G4 1,A4 1,F4 2"],
+["Jingle Bells",.26,"E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,E4 1,D4 1,D4 1,E4 1,D4 2,G4 2"],
+["Ode an die Freude (Beethoven)",.32,"E4 1,E4 1,F4 1,G4 1,G4 1,F4 1,E4 1,D4 1,C4 1,C4 1,D4 1,E4 1,E4 1.5,D4 .5,D4 2"],
+["Guten Abend, gut' Nacht (Brahms)",.38,"E4 .5,E4 .5,G4 2,E4 .5,E4 .5,G4 2,E4 .5,G4 .5,C5 1,B4 1.5,A4 .5,A4 1,G4 2"],
+["Herbei, o ihr Gläub'gen",.36,"C4 1,C4 2,G3 1,C4 1,D4 2,G3 2,E4 1,D4 1,E4 1,F4 1,E4 2,D4 2"],
+["Hört der Engel helle Lieder",.32,"G3 1,C4 1,C4 1.5,B3 .5,C4 1,E4 1,E4 1,D4 1,G4 1,G4 1,G4 1.5,F4 .5,E4 1,D4 1,E4 2"],
+["Freue dich, Welt (Joy to the World)",.34,"C5 2,B4 1.5,A4 .5,G4 3,F4 1,E4 2,D4 2,C4 3"],
+["O Tannenbaum",.36,"G3 1,C4 .75,C4 .25,C4 1.5,D4 .5,E4 .75,E4 .25,E4 1.5,E4 .5,D4 .5,E4 .5,F4 1,B3 1,D4 1,C4 2"],
+["Auld Lang Syne",.34,"G3 1,C4 1.5,C4 .5,C4 1,E4 1,D4 1.5,C4 .5,D4 1,E4 .5,D4 .5,C4 1.5,C4 .5,E4 1,G4 1,A4 3"],
+["Stille Nacht",.42,"G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3"]];
+
+const KEY='adv2026-open';
+let opened=new Set(),preview=false,soundOn=true,ac=null,playing=[];
+try{opened=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));soundOn=localStorage.getItem(KEY+'-snd')!=='0'}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...opened]));localStorage.setItem(KEY+'-snd',soundOn?'1':'0')}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const today=new Date();
+const unlockedUpTo=()=>{if(preview)return 24;const y=today.getFullYear(),m=today.getMonth();if(y>2026||(y===2026&&m===11&&today.getDate()>24))return 24;if(y===2026&&m===11)return today.getDate();return 0};
+
+const board=document.getElementById('board');
+board.innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" data-d="${i+1}" aria-label="Türchen ${i+1}"><span class="num">${i+1}</span><span class="win"><img src="img/d${pad(i+1)}.jpg" alt=""><span class="door"></span></span></button>`).join('');
+const tiles=[...board.children];
+function paint(){const u=unlockedUpTo();tiles.forEach(t=>{const d=+t.dataset.d;t.classList.toggle('open',opened.has(d));t.classList.toggle('locked',d>u)})}
+paint();
+
+const toast=document.getElementById('toast');let tt;
+function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+
+function freq(n){const m=n.match(/^([A-G])(#?)(\d)$/);const s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,((+m[3]+1)*12+s-69)/12)}
+function stop(){playing.forEach(o=>{try{o.stop()}catch(e){}});playing=[]}
+function play(i){
+  if(!soundOn)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){return}
+  stop();
+  const [,beat,str]=M[i];const out=ac.createGain();out.gain.value=.22;out.connect(ac.destination);
+  let t=ac.currentTime+.08;
+  str.split(',').forEach(tok=>{const [n,b]=tok.trim().split(' ');const f=freq(n),dur=+b*beat;
+    [[1,1],[2.01,.35],[3.98,.12]].forEach(([mul,vol])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*mul;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.5,dur*1.6)/mul**.3);
+      o.connect(g);g.connect(out);o.start(t);o.stop(t+2);playing.push(o)});
+    t+=dur});
+}
+
+const modal=document.getElementById('modal');let cur=0,lastFocus=null;
+function show(d){cur=d;const [h,p]=F[d-1];
+  document.getElementById('mImg').src=`img/p${pad(PH[d-1])}.jpg`;
+  document.getElementById('mImg').alt=`Foto zu Türchen ${d}`;
+  document.getElementById('mDay').textContent=`Türchen ${d} · ${d}. Dezember`;
+  document.getElementById('mTitle').textContent=h;
+  document.getElementById('mText').textContent=p;
+  document.getElementById('mTune').textContent='♪ '+M[d-1][0];
+  lastFocus=document.activeElement;modal.classList.add('show');document.getElementById('close').focus();play(d-1)}
+function hide(){modal.classList.remove('show');stop();lastFocus&&lastFocus.focus()}
+
+board.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const d=+t.dataset.d;
+  if(d>unlockedUpTo()){t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');const left=d-(today.getMonth()===11?today.getDate():0);say(today.getMonth()===11&&today.getFullYear()===2026?`Noch ${left} ${left===1?'Tag':'Tage'} Geduld!`:'Erst im Dezember 2026!');return}
+  if(opened.has(d)){show(d);return}
+  opened.add(d);save();paint();setTimeout(()=>show(d),650)});
+document.getElementById('close').onclick=hide;
+document.getElementById('replay').onclick=()=>play(cur-1);
+modal.addEventListener('click',e=>{if(e.target===modal)hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))hide()});
+const sb=document.getElementById('sound');
+const sbPaint=()=>{sb.textContent='Ton: '+(soundOn?'an':'aus');sb.setAttribute('aria-pressed',soundOn)};sbPaint();
+sb.onclick=()=>{soundOn=!soundOn;if(!soundOn)stop();save();sbPaint()};
+document.getElementById('preview').onclick=e=>{preview=!preview;e.target.textContent=preview?'Vorschau beenden':'Vorschau: alle freischalten';paint();say(preview?'Alle Türchen freigeschaltet':'Vorschau beendet')};
+document.getElementById('reset').onclick=()=>{opened.clear();save();paint();say('Alle Türchen sind wieder zu')};
+
+document.addEventListener('appPause',stop);
+/* Schnee */
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let W=0,H=0,fl=[];
+const rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+  const n=Math.round(Math.min(140,W*H/9000)*(rm?.3:1));fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.3+Math.random()*1,p:Math.random()*6.28}))}
+size();addEventListener('resize',size);
+function tick(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.92)';
+  for(const f of fl){f.y+=f.s*(rm?.4:1);f.p+=.01;f.x+=Math.sin(f.p)*.4;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
+    cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fill()}
+  requestAnimationFrame(tick)}
+tick();
+}
+</script>
+</body>
+</html>
