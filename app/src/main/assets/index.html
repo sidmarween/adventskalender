@@ -53,6 +53,8 @@ h1{font:400 clamp(34px,10vw,58px)/1 "Lilita One",sans-serif;color:var(--red);tex
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .photo{background:#1d1d1d;border-bottom:4px solid var(--dark);border-radius:16px 16px 0 0;overflow:hidden}
 .photo img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.photo video{display:block;width:100%;max-height:62vh;background:#000}
+.tune[hidden],.photo [hidden]{display:none}
 .body{padding:16px 18px 18px}
 .day{font:400 22px/1.1 "Lilita One",sans-serif;color:var(--red);margin:0 0 4px}
 .card h2{font:800 20px/1.25 Nunito,sans-serif;margin:0 0 6px}
@@ -83,7 +85,7 @@ h1{font:400 clamp(34px,10vw,58px)/1 "Lilita One",sans-serif;color:var(--red);tex
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="card">
-    <div class="photo"><img id="mImg" alt=""></div>
+    <div class="photo"><img id="mImg" alt=""><video id="mVid" controls playsinline preload="none" hidden></video></div>
     <div class="body">
       <p class="day" id="mDay"></p>
       <h2 id="mTitle"></h2>
@@ -149,6 +151,8 @@ const M=[
 ["Auld Lang Syne",.34,"G3 1,C4 1.5,C4 .5,C4 1,E4 1,D4 1.5,C4 .5,D4 1,E4 .5,D4 .5,C4 1.5,C4 .5,E4 1,G4 1,A4 3"],
 ["Stille Nacht",.42,"G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3"]];
 
+const VID={6:['img/nikolaus.mp4','img/nikolaus.jpg']};
+const vid=document.getElementById('mVid'),tuneRow=document.querySelector('.tune');
 const KEY='adv2026-open';
 let opened=new Set(),preview=false,soundOn=true,ac=null,playing=[];
 try{opened=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));soundOn=localStorage.getItem(KEY+'-snd')!=='0'}catch(e){}
@@ -167,7 +171,7 @@ const toast=document.getElementById('toast');let tt;
 function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2200)}
 
 function freq(n){const m=n.match(/^([A-G])(#?)(\d)$/);const s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,((+m[3]+1)*12+s-69)/12)}
-function stop(){playing.forEach(o=>{try{o.stop()}catch(e){}});playing=[]}
+function stop(){try{vid.pause()}catch(e){}playing.forEach(o=>{try{o.stop()}catch(e){}});playing=[]}
 function play(i){
   if(!soundOn)return;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){return}
@@ -183,13 +187,17 @@ function play(i){
 
 const modal=document.getElementById('modal');let cur=0,lastFocus=null;
 function show(d){cur=d;const [h,p]=F[d-1];
-  document.getElementById('mImg').src=`img/p${pad(PH[d-1])}.jpg`;
+  const mi=document.getElementById('mImg'),v=VID[d];
+  mi.hidden=!!v;vid.hidden=!v;tuneRow.hidden=!!v;
+  if(v){vid.poster=v[1];if(!vid.src.endsWith(v[0]))vid.src=v[0];vid.currentTime=0}else{vid.removeAttribute('src');vid.load()}
+  mi.src=v?'':`img/p${pad(PH[d-1])}.jpg`;
   document.getElementById('mImg').alt=`Foto zu Türchen ${d}`;
   document.getElementById('mDay').textContent=`Türchen ${d} · ${d}. Dezember`;
   document.getElementById('mTitle').textContent=h;
   document.getElementById('mText').textContent=p;
   document.getElementById('mTune').textContent='♪ '+M[d-1][0];
-  lastFocus=document.activeElement;modal.classList.add('show');document.getElementById('close').focus();play(d-1)}
+  lastFocus=document.activeElement;modal.classList.add('show');document.getElementById('close').focus();
+  if(VID[d]){stop();const pr=vid.play();pr&&pr.catch(()=>{})}else play(d-1)}
 function hide(){modal.classList.remove('show');stop();lastFocus&&lastFocus.focus()}
 
 board.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const d=+t.dataset.d;
